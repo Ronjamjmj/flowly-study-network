@@ -14,7 +14,83 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      learning_rooms: {
+        Row: {
+          code: string
+          created_at: string
+          id: string
+          name: string
+          owner_id: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          id?: string
+          name: string
+          owner_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          id?: string
+          name?: string
+          owner_id?: string
+        }
+        Relationships: []
+      }
+      room_members: {
+        Row: {
+          joined_at: string
+          name: string
+          room_id: string
+          user_id: string
+        }
+        Insert: {
+          joined_at?: string
+          name: string
+          room_id: string
+          user_id: string
+        }
+        Update: {
+          joined_at?: string
+          name?: string
+          room_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "room_members_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "learning_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_progress: {
+        Row: {
+          display_name: string | null
+          gami: Json
+          subjects: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          display_name?: string | null
+          gami?: Json
+          subjects?: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          display_name?: string | null
+          gami?: Json
+          subjects?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
