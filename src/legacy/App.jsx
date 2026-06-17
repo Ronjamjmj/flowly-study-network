@@ -1,4 +1,5 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
+import './App.css';
 import Nav from './components/Nav.jsx';
 import Dashboard from './components/Dashboard.jsx';
 import Mindmap from './components/Mindmap.jsx';
