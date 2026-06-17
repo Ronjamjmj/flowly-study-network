@@ -1,7 +1,7 @@
 import React from 'react';
-import { SOCIALS } from '../data.js';
+import CoLearning from './CoLearning.jsx';
 
-export default function Dashboard({ subjects, gami, onOpenSubject, onOpenConcept, onOpenModal }) {
+export default function Dashboard({ userId, subjects, gami, onOpenSubject, onOpenConcept, onOpenModal }) {
   const h = new Date().getHours();
   const greet = h < 12 ? 'Guten Morgen' : h < 17 ? 'Guten Tag' : 'Guten Abend';
   const totC = subjects.reduce((a, s) => a + s.concepts.length, 0);
@@ -42,20 +42,7 @@ export default function Dashboard({ subjects, gami, onOpenSubject, onOpenConcept
         <div className="stat"><div className="stat-n">{subjects.length}</div><div className="stat-l">Fächer</div></div>
       </div>
 
-      <div className="sec">
-        <div className="sec-hd"><h2>🟢 Online — lern mit anderen</h2></div>
-        <div className="live-row">
-          {SOCIALS.map((u, i) => (
-            <div className="live-chip" key={i}>
-              <div className="live-dot"></div>
-              <div>
-                <div style={{ fontWeight: 500, color: 'var(--t1)' }}>{u.name}</div>
-                <div style={{ fontSize: '.61rem', color: 'var(--t3)' }}>{u.sub} · {u.min} Min.</div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      <CoLearning userId={userId} />
 
       {urg.length > 0 && (
         <div className="sec">
@@ -80,7 +67,8 @@ export default function Dashboard({ subjects, gami, onOpenSubject, onOpenConcept
         <div className="sec-hd"><h2>Meine Fächer</h2><small>{subjects.length} Fächer</small></div>
         <div className="subj-grid">
           {subjects.map(s => {
-            const avg = s.concepts.reduce((a, c) => a + c.mem, 0) / s.concepts.length;
+            const n = s.concepts.length;
+            const avg = n > 0 ? s.concepts.reduce((a, c) => a + (c.mem || 0), 0) / n : 0;
             return (
               <div className={'scard ' + s.hue} key={s.id} onClick={() => onOpenSubject(s.id)}>
                 <span className="scard-ico">{s.icon}</span>

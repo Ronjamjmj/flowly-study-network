@@ -20,14 +20,16 @@ export default function Mindmap({ subject, onGoView, onOpenConcept }) {
 
   if (!subject) return null;
 
+  const concepts = subject.concepts || [];
   const { w: W, h: H } = dims;
-  const cx = W / 2, cy = H / 2, n = subject.concepts.length;
+  const cx = W / 2, cy = H / 2, n = concepts.length;
   const R = Math.min(W, H) * 0.3, NR = 45;
 
-  const nodes = subject.concepts.map((c, i) => ({
+  const nodes = concepts.map((c, i) => ({
     ...c,
-    x: cx + R * Math.cos((2 * Math.PI * i / n) - Math.PI / 2),
-    y: cy + R * Math.sin((2 * Math.PI * i / n) - Math.PI / 2)
+    mem: typeof c.mem === 'number' ? c.mem : 0.2,
+    x: cx + R * Math.cos((2 * Math.PI * i / Math.max(n, 1)) - Math.PI / 2),
+    y: cy + R * Math.sin((2 * Math.PI * i / Math.max(n, 1)) - Math.PI / 2)
   }));
 
   return (
@@ -36,7 +38,7 @@ export default function Mindmap({ subject, onGoView, onOpenConcept }) {
         <div className="map-ico">{subject.icon}</div>
         <div>
           <div className="map-tt">{subject.title}</div>
-          <div className="map-sub">{subject.folder} · {subject.concepts.length} Konzepte — Konzept anklicken</div>
+          <div className="map-sub">{subject.folder} · {n} Konzepte — {n === 0 ? 'Keine Konzepte yet' : 'Konzept anklicken'}</div>
         </div>
         <div style={{ marginLeft: 'auto' }}>
           <button className="btn btn-s" onClick={() => onGoView('dash')}>← Dashboard</button>
