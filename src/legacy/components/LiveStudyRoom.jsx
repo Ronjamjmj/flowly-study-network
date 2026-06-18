@@ -1,0 +1,188 @@
+import { useEffect, useState } from 'react';
+import { Users, BookOpen, UserPlus, Circle, Loader2 } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { fetchOnlineUsers, requestConnection, getDisplayName } from '../cloud.js';
+
+function initials(name) {
+  return (name || 'U')
+    .split(' ')
+    .map((p) => p[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+}
+
+function gradientFor(id) {
+  const palettes = [
+    'from-indigo-500 to-fuchsia-500',
+    'from-emerald-500 to-teal-500',
+    'from-amber-500 to-rose-500',
+    'from-sky-500 to-violet-500',
+    'from-pink-500 to-orange-500',
+  ];
+  const i = (id?.charCodeAt(0) || 0) % palettes.length;
+  return palettes[i];
+}
+
+export default function LiveStudyRoom({ userId, currentSubject }) {
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [pending, setPending] = useState({});
+
+  useEffect(() => {
+    let alive = true;
+    const load = async () => {
+      const list = await fetchOnlineUsers();
+      if (alive) {
+        setUsers(list);
+        setLoading(false);
+      }
+    };
+    load();
+
+    const ch = supabase
+      .channel('user_status_live')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'user_status' },
+        () => load(),
+      )
+      .subscribe();
+
+    const iv = setInterval(load, 20_000);
+
+    return () => {
+      alive = false;
+      clearInterval(iv);
+      supabase.removeChannel(ch);
+    };
+  }, []);
+
+  const onConnect = async (receiver) => {
+    if (pending[receiver.user_id]) return;
+    setPending((p) => ({ ...p, [receiver.user_id]: 'sending' }));
+    try {
+      await requestConnection({
+        senderId: userId,
+        receiverId: receiver.user_id,
+        subjectId: currentSubject?.id,
+        subjectName: currentSubject?.title || receiver.current_subject_name,
+      });
+      setPending((p) => ({ ...p, [receiver.user_id]: 'sent' }));
+    } catch (e) {
+      console.error('requestConnection', e);
+      setPending((p) => ({ ...p, [receiver.user_id]: 'error' }));
+    }
+  };
+
+  const others = users.filter((u) => u.user_id !== userId);
+  const me = users.find((u) => u.user_id === userId);
+
+  return (
+    <section className="rounded-3xl bg-white/70 backdrop-blur p-6 shadow-sm border border-slate-200/60">
+      <header className="flex items-center justify-between mb-5">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 grid place-items-center text-white">
+            <Users size={20} />
+          </div>
+          <div>
+            <h3 className="text-lg font-semibold text-slate-900">Live-Lernraum</h3>
+            <p className="text-sm text-slate-500">
+              {loading
+                ? 'Lade Lernende…'
+                : `${others.length} ${others.length === 1 ? 'Lernender' : 'Lernende'} gerade online`}
+            </p>
+          </div>
+        </div>
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-full">
+          <Circle size={8} className="fill-emerald-500 text-emerald-500" />
+          {me ? 'Du bist sichtbar' : 'Verbinde…'}
+        </span>
+      </header>
+
+      {loading ? (
+        <div className="flex items-center justify-center py-12 text-slate-400">
+          <Loader2 className="animate-spin" />
+        </div>
+      ) : others.length === 0 ? (
+        <div className="text-center py-12 px-4">
+          <Users className="mx-auto text-slate-300 mb-3" size={40} />
+          <p className="text-slate-500 text-sm">
+            Noch niemand sonst online. Sobald jemand die App öffnet, taucht er hier auf.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {others.map((u) => {
+            const sameSubject =
+              currentSubject &&
+              (u.current_subject_id === currentSubject.id ||
+                u.current_subject_name === currentSubject.title);
+            const state = pending[u.user_id];
+            return (
+              <article
+                key={u.user_id}
+                className="group rounded-2xl border border-slate-200/80 bg-white p-4 hover:border-indigo-300 hover:shadow-md transition-all"
+              >
+                <div className="flex items-start gap-3">
+                  <div
+                    className={`relative w-12 h-12 rounded-2xl bg-gradient-to-br ${gradientFor(
+                      u.user_id,
+                    )} grid place-items-center text-white font-semibold shrink-0`}
+                  >
+                    {initials(u.display_name)}
+                    <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h4 className="font-semibold text-slate-900 truncate">
+                        {u.display_name || 'Lernender'}
+                      </h4>
+                      {sameSubject && (
+                        <span className="text-[10px] font-semibold uppercase tracking-wide bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full">
+                          Gleiches Fach
+                        </span>
+                      )}
+                    </div>
+                    {u.current_subject_name ? (
+                      <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-slate-600 truncate">
+                        <BookOpen size={13} className="text-slate-400 shrink-0" />
+                        <span className="truncate">{u.current_subject_name}</span>
+                      </p>
+                    ) : (
+                      <p className="mt-1 text-sm text-slate-400">stöbert gerade</p>
+                    )}
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => onConnect(u)}
+                  disabled={state === 'sending' || state === 'sent'}
+                  className="mt-4 w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium rounded-xl bg-slate-900 text-white hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-500 transition"
+                >
+                  {state === 'sent' ? (
+                    'Anfrage gesendet'
+                  ) : state === 'sending' ? (
+                    <>
+                      <Loader2 size={14} className="animate-spin" /> Sende…
+                    </>
+                  ) : state === 'error' ? (
+                    'Erneut versuchen'
+                  ) : (
+                    <>
+                      <UserPlus size={14} /> Zusammen lernen
+                    </>
+                  )}
+                </button>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      <p className="mt-5 text-xs text-slate-400 text-center">
+        Sichtbar als <span className="font-medium text-slate-500">{getDisplayName()}</span> · Status wird automatisch aktualisiert
+      </p>
+    </section>
+  );
+}
