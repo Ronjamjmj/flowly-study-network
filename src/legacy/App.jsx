@@ -276,43 +276,62 @@ export default function App() {
     setPomo((p) => ({ ...p, on: false, t: p.dur, phase: 'Fokus' }));
   };
 
-  // ---------- upload / extract ----------
-  const doUpload = async (title, text) => {
-    const r = await fetch('/api/extract', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title, text }),
-    });
-    const d = await r.json();
-    if (d.error) throw new Error(d.error);
-
-    const concepts = (d.concepts || []).map((c, i) => ({
-      id: 'c' + Date.now() + i,
-      title: c.title || 'Konzept',
-      cat: c.cat || 'Allgemein',
-      diff: c.diff || 2,
-      mem: 0.2,
+  // ---------- create subject (Optimistic UI + try/catch) ----------
+  const doUpload = async ({ title, field_of_study, semester, difficulty, notes }) => {
+    const tmpId = 's' + Date.now();
+    const optimistic = {
+      id: tmpId,
+      title,
+      icon: ICONS[subjects.length % ICONS.length],
+      hue: HUES[subjects.length % 3],
+      folder: 'Meine Fächer',
+      field_of_study: field_of_study || '',
+      semester: semester || 1,
+      difficulty: difficulty || 3,
       studyMin: 0,
-      files: [],
-      sum: c.sum || '',
-      cards: (c.cards || []).map((k) => ({ q: k.q || '', a: k.a || '', cor: 0, inc: 0 })),
-    }));
+      concepts: [],
+      _loading: true,
+    };
+    setSubjects((prev) => [...prev, optimistic]);
+    showToast('📚 Fach wird erstellt…');
 
-    setSubjects((prev) => [
-      ...prev,
-      {
-        id: 's' + Date.now(),
-        title,
-        icon: ICONS[prev.length % ICONS.length],
-        hue: HUES[prev.length % 3],
-        folder: 'Meine Fächer',
-        studyMin: 0,
-        concepts,
-      },
-    ]);
+    try {
+      let concepts = [];
+      if (notes && notes.trim().length > 0) {
+        const r = await fetch('/api/extract', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title, text: notes }),
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || d.error) throw new Error(d.error || `Server ${r.status}`);
+        concepts = (d.concepts || []).map((c, i) => ({
+          id: 'c' + Date.now() + i,
+          title: c.title || 'Konzept',
+          cat: c.cat || 'Allgemein',
+          diff: c.diff || 2,
+          mem: 0.2,
+          studyMin: 0,
+          files: [],
+          sum: c.sum || '',
+          cards: (c.cards || []).map((k) => ({ q: k.q || '', a: k.a || '', cor: 0, inc: 0 })),
+        }));
+      }
 
-    addXP(100, 'Neues Fach!');
+      setSubjects((prev) =>
+        prev.map((s) => (s.id === tmpId ? { ...s, concepts, _loading: false } : s)),
+      );
+      addXP(100, 'Neues Fach!');
+      showToast(`✅ "${title}" angelegt`);
+    } catch (err) {
+      console.error('doUpload failed', err);
+      setSubjects((prev) => prev.filter((s) => s.id !== tmpId));
+      showToast('⚠️ Konnte Fach nicht anlegen');
+      throw err;
+    }
   };
+
+
 
   // ---------- render ----------
   const { s: currentSubject, c: currentConcept } = getSC();
