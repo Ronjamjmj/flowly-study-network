@@ -349,6 +349,7 @@ export default function App() {
               onOpenSubject={openSubject}
               onOpenConcept={openConcept}
               onOpenModal={() => setModalOpen(true)}
+              currentSubject={currentSubject}
             />
           )}
         </div>
