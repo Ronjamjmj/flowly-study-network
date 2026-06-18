@@ -395,7 +395,8 @@ export default function App() {
         </div>
       </div>
 
-      <UploadModal open={modalOpen} onClose={() => setModalOpen(false)} onSubmit={doUpload} />
+      <SubjectForm open={modalOpen} onClose={() => setModalOpen(false)} onCreate={doUpload} />
+      <UserPresenceManager userId={userId} currentSubject={currentSubject} />
       <Toast message={toast.msg} show={toast.show} />
     </>
   );
