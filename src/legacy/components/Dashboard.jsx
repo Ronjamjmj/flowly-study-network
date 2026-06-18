@@ -1,7 +1,7 @@
 import React from 'react';
-import CoLearning from './CoLearning.jsx';
+import LiveStudyRoom from './LiveStudyRoom.jsx';
 
-export default function Dashboard({ userId, subjects, gami, onOpenSubject, onOpenConcept, onOpenModal }) {
+export default function Dashboard({ userId, subjects, gami, onOpenSubject, onOpenConcept, onOpenModal, currentSubject }) {
   const h = new Date().getHours();
   const greet = h < 12 ? 'Guten Morgen' : h < 17 ? 'Guten Tag' : 'Guten Abend';
   const totC = subjects.reduce((a, s) => a + s.concepts.length, 0);
