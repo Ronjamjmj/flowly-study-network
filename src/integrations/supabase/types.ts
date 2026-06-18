@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      connections: {
+        Row: {
+          created_at: string
+          id: string
+          status: string
+          subject_id: string | null
+          subject_name: string | null
+          user_id_receiver: string
+          user_id_sender: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          status?: string
+          subject_id?: string | null
+          subject_name?: string | null
+          user_id_receiver: string
+          user_id_sender: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          status?: string
+          subject_id?: string | null
+          subject_name?: string | null
+          user_id_receiver?: string
+          user_id_sender?: string
+        }
+        Relationships: []
+      }
       learning_rooms: {
         Row: {
           code: string
@@ -86,6 +116,33 @@ export type Database = {
           display_name?: string | null
           gami?: Json
           subjects?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_status: {
+        Row: {
+          current_subject_id: string | null
+          current_subject_name: string | null
+          display_name: string | null
+          is_online: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          current_subject_id?: string | null
+          current_subject_name?: string | null
+          display_name?: string | null
+          is_online?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          current_subject_id?: string | null
+          current_subject_name?: string | null
+          display_name?: string | null
+          is_online?: boolean
           updated_at?: string
           user_id?: string
         }
