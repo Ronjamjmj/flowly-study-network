@@ -42,7 +42,9 @@ export default function Dashboard({ userId, subjects, gami, onOpenSubject, onOpe
         <div className="stat"><div className="stat-n">{subjects.length}</div><div className="stat-l">Fächer</div></div>
       </div>
 
-      <CoLearning userId={userId} />
+      <div className="my-6">
+        <LiveStudyRoom userId={userId} currentSubject={currentSubject} />
+      </div>
 
       {urg.length > 0 && (
         <div className="sec">
