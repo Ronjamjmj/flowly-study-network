@@ -100,3 +100,69 @@ export async function listMembers(roomId) {
   if (error) throw error;
   return data || [];
 }
+
+// ---------- Presence (user_status) ----------
+export async function setOnline(userId, displayName) {
+  const { error } = await supabase
+    .from('user_status')
+    .upsert(
+      {
+        user_id: userId,
+        display_name: displayName ?? getDisplayName(),
+        is_online: true,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'user_id' },
+    );
+  if (error) console.warn('setOnline', error);
+}
+
+export async function setOffline(userId) {
+  const { error } = await supabase
+    .from('user_status')
+    .update({ is_online: false, updated_at: new Date().toISOString() })
+    .eq('user_id', userId);
+  if (error) console.warn('setOffline', error);
+}
+
+export async function setCurrentSubject(userId, subject) {
+  const { error } = await supabase
+    .from('user_status')
+    .upsert(
+      {
+        user_id: userId,
+        display_name: getDisplayName(),
+        is_online: true,
+        current_subject_id: subject?.id ?? null,
+        current_subject_name: subject?.title ?? null,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'user_id' },
+    );
+  if (error) console.warn('setCurrentSubject', error);
+}
+
+export async function fetchOnlineUsers() {
+  const { data, error } = await supabase
+    .from('user_status')
+    .select('user_id, display_name, is_online, current_subject_id, current_subject_name, updated_at')
+    .eq('is_online', true)
+    .order('updated_at', { ascending: false });
+  if (error) {
+    console.warn('fetchOnlineUsers', error);
+    return [];
+  }
+  return data || [];
+}
+
+export async function requestConnection({ senderId, receiverId, subjectId, subjectName }) {
+  const { error } = await supabase.from('connections').insert({
+    user_id_sender: senderId,
+    user_id_receiver: receiverId,
+    subject_id: subjectId ?? null,
+    subject_name: subjectName ?? null,
+    status: 'pending',
+  });
+  if (error) throw error;
+}
+
