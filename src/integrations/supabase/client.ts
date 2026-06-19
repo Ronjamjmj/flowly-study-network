@@ -18,14 +18,29 @@ function createSupabaseClient() {
     throw new Error(message);
   }
 
+  let anonUid: string | undefined;
+  if (typeof window !== 'undefined') {
+    try {
+      anonUid = localStorage.getItem('flowly_uid') ?? undefined;
+      if (!anonUid) {
+        anonUid = crypto.randomUUID();
+        localStorage.setItem('flowly_uid', anonUid);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }
+
   return createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     auth: {
       storage: typeof window !== 'undefined' ? localStorage : undefined,
       persistSession: true,
       autoRefreshToken: true,
-    }
+    },
+    global: anonUid ? { headers: { 'x-anon-user-id': anonUid } } : undefined,
   });
 }
+
 
 let _supabase: ReturnType<typeof createSupabaseClient> | undefined;
 
