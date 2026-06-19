@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Users, BookOpen, UserPlus, Circle, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { fetchOnlineUsers, requestConnection, getDisplayName } from '../cloud.js';
+import { fetchOnlineUsers, requestConnection, getDisplayName, nameFromId } from '../cloud.js';
 
 function initials(name) {
   return (name || 'U')
@@ -119,6 +119,7 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
               (u.current_subject_id === currentSubject.id ||
                 u.current_subject_name === currentSubject.title);
             const state = pending[u.user_id];
+            const shownName = u.display_name || nameFromId(u.user_id);
             return (
               <article
                 key={u.user_id}
@@ -130,13 +131,13 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
                       u.user_id,
                     )} grid place-items-center text-white font-semibold shrink-0`}
                   >
-                    {initials(u.display_name)}
+                    {initials(shownName)}
                     <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <h4 className="font-semibold text-slate-900 truncate">
-                        {u.display_name || 'Lernender'}
+                        {shownName}
                       </h4>
                       {sameSubject && (
                         <span className="text-[10px] font-semibold uppercase tracking-wide bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full">

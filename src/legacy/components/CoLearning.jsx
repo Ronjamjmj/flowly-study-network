@@ -8,6 +8,7 @@ import {
   listMembers,
   getDisplayName,
   setDisplayName,
+  nameFromId,
 } from '../cloud.js';
 
 export default function CoLearning({ userId }) {
@@ -148,7 +149,7 @@ export default function CoLearning({ userId }) {
             <div className="live-chip" key={m.user_id}>
               <div className="live-dot"></div>
               <div>
-                <div style={{ fontWeight: 500, color: 'var(--t1)' }}>{m.name}{m.user_id === userId ? ' (du)' : ''}</div>
+                <div style={{ fontWeight: 500, color: 'var(--t1)' }}>{m.name || nameFromId(m.user_id)}{m.user_id === userId ? ' (du)' : ''}</div>
                 <div style={{ fontSize: '.61rem', color: 'var(--t3)' }}>im Raum</div>
               </div>
             </div>

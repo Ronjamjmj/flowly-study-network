@@ -22,6 +22,19 @@ const FIRST_NAMES = [
   'Aaron','Nina','Samuel','Melanie','Rafael','Julia',
 ];
 
+function hashStr(s) {
+  let h = 0;
+  for (let i = 0; i < (s || '').length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return h;
+}
+
+export function nameFromId(id) {
+  const h = hashStr(id || 'anon');
+  const first = FIRST_NAMES[h % FIRST_NAMES.length];
+  const num = 100 + ((h >>> 8) % 900);
+  return `${first} ${num}`;
+}
+
 function randomName() {
   const first = FIRST_NAMES[Math.floor(Math.random() * FIRST_NAMES.length)];
   const num = Math.floor(Math.random() * 900 + 100);
