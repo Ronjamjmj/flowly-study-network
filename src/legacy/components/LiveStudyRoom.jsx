@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Users, BookOpen, UserPlus, Circle, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { fetchOnlineUsers, requestConnection, getDisplayName } from '../cloud.js';
+import { fetchOnlineUsers, requestConnection, getDisplayName, nameFromId } from '../cloud.js';
 
 function initials(name) {
   return (name || 'U')
