@@ -48,22 +48,32 @@ export default function Dashboard({ userId, subjects, gami, onOpenSubject, onOpe
 
       {urg.length > 0 && (
         <div className="sec">
-          <div className="sec-hd"><h2>⚠ Dringend wiederholen</h2><small>Gedächtnisstärke niedrig</small></div>
+          <div className="sec-hd"><h2>⚠ Dringend wiederholen</h2><small>{urg.length} Themen</small></div>
           <div className="urg-list">
             {urg.slice(0, 4).map(({ c, s }) => {
+              const pct = Math.round((c.mem || 0) * 100);
               const col = c.mem < 0.3 ? 'var(--rd)' : 'var(--amh)';
+              const label = c.mem < 0.2
+                ? 'Kritisch — fast vergessen'
+                : c.mem < 0.4
+                  ? 'Gedächtnisstärke niedrig'
+                  : c.mem < 0.6
+                    ? 'Wackelig — bald wiederholen'
+                    : 'Bald auffrischen';
               return (
                 <div className="urg-item" key={c.id} onClick={() => onOpenConcept(s.id, c.id)}>
                   <div className="urg-dot" style={{ background: col }}></div>
                   <div className="urg-t">{c.title}</div>
                   <div className="urg-s">{s.title}</div>
-                  <div className="urg-bar"><div className="urg-fill" style={{ width: Math.round(c.mem * 100) + '%', background: col }}></div></div>
+                  <div className="urg-bar"><div className="urg-fill" style={{ width: pct + '%', background: col }}></div></div>
+                  <div className="urg-s" style={{ color: col, fontWeight: 500 }}>{label} · {pct}%</div>
                 </div>
               );
             })}
           </div>
         </div>
       )}
+
 
       <div className="sec">
         <div className="sec-hd"><h2>Meine Fächer</h2><small>{subjects.length} Fächer</small></div>

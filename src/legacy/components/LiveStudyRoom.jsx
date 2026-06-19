@@ -119,7 +119,8 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
               (u.current_subject_id === currentSubject.id ||
                 u.current_subject_name === currentSubject.title);
             const state = pending[u.user_id];
-            const shownName = u.display_name || nameFromId(u.user_id);
+            const rawName = u.display_name && !/^Lernender\b/i.test(u.display_name) ? u.display_name : null;
+            const shownName = rawName || nameFromId(u.user_id);
             return (
               <article
                 key={u.user_id}
