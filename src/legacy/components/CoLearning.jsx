@@ -8,6 +8,7 @@ import {
   listMembers,
   getDisplayName,
   setDisplayName,
+  nameFromId,
 } from '../cloud.js';
 
 export default function CoLearning({ userId }) {
