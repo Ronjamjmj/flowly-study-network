@@ -77,18 +77,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Flowly App" },
+      { title: "Flowly" },
       { name: "description", content: "The ADHD-First, AI-Native Learning Operating Ecosystem for University Students. One workspace. Endless structure. Real-time focus. Organize your files." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Flowly App" },
+      { property: "og:title", content: "Flowly" },
       { property: "og:description", content: "The ADHD-First, AI-Native Learning Operating Ecosystem for University Students. One workspace. Endless structure. Real-time focus. Organize your files." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:site", content: "@Lovable" },
-      { name: "twitter:title", content: "Flowly App" },
+      { name: "twitter:title", content: "Flowly" },
       { name: "twitter:description", content: "The ADHD-First, AI-Native Learning Operating Ecosystem for University Students. One workspace. Endless structure. Real-time focus. Organize your files." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/fe45331d-61d9-4757-9242-165917add628/id-preview-93c24bc2--4fa1d63c-771e-49e6-ab01-5efd9b9a6054.lovable.app-1781770474429.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/fe45331d-61d9-4757-9242-165917add628/id-preview-93c24bc2--4fa1d63c-771e-49e6-ab01-5efd9b9a6054.lovable.app-1781770474429.png" },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/90aedd04-2384-49cc-9199-3e2d85f85291" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/90aedd04-2384-49cc-9199-3e2d85f85291" },
     ],
     links: [
       {
