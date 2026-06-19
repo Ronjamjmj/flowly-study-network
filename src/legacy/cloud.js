@@ -13,10 +13,25 @@ export function getAnonUserId() {
   return id;
 }
 
+const FIRST_NAMES = [
+  'Max','Lena','Tim','Anna','Tom','Lea','Finn','Mia','Jonas','Emma',
+  'Noah','Lara','Paul','Hannah','Elias','Sophie','Lukas','Marie','Felix',
+  'Clara','Ben','Mila','Julian','Nele','David','Lina','Leon','Emily',
+  'Moritz','Johanna','Niklas','Sarah','Jakob','Laura','Luca','Lisa',
+  'Simon','Katharina','Jan','Vanessa','Matteo','Jana','Philipp','Tina',
+  'Aaron','Nina','Samuel','Melanie','Rafael','Julia',
+];
+
+function randomName() {
+  const first = FIRST_NAMES[Math.floor(Math.random() * FIRST_NAMES.length)];
+  const num = Math.floor(Math.random() * 900 + 100);
+  return `${first} ${num}`;
+}
+
 export function getDisplayName() {
   let n = localStorage.getItem(NAME_KEY);
   if (!n) {
-    n = 'Lernender ' + Math.floor(Math.random() * 9000 + 1000);
+    n = randomName();
     localStorage.setItem(NAME_KEY, n);
   }
   return n;
