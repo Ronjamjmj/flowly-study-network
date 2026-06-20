@@ -211,6 +211,63 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
         </span>
       </header>
 
+      {incoming.length > 0 && (
+        <div className="mb-5 rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4">
+          <div className="flex items-center gap-2 mb-3">
+            <Inbox size={16} className="text-indigo-600" />
+            <h4 className="text-sm font-semibold text-indigo-900">
+              {incoming.length} {incoming.length === 1 ? 'neue Anfrage' : 'neue Anfragen'}
+            </h4>
+          </div>
+          <div className="space-y-2">
+            {incoming.map((req) => {
+              const fromName = nameFromId(req.user_id_sender);
+              const code = parseRoomCode(req.subject_name);
+              const subject = (req.subject_name || '').replace(/^🔗\s*[A-Z0-9]+\s*·\s*/i, '') || 'Lernsession';
+              const busy = acceptingId === req.id;
+              return (
+                <div
+                  key={req.id}
+                  className="flex items-center gap-3 rounded-xl bg-white border border-indigo-100 p-3"
+                >
+                  <div className={`w-10 h-10 rounded-2xl bg-gradient-to-br ${gradientFor(req.user_id_sender)} grid place-items-center text-white font-semibold shrink-0`}>
+                    {initials(fromName)}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-sm font-semibold text-slate-900 truncate">
+                      {fromName} möchte mit dir lernen
+                    </div>
+                    <div className="text-xs text-slate-500 truncate">
+                      {subject}{code ? <> · Raum-Code <span className="font-mono font-semibold text-indigo-700">{code}</span></> : null}
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => declineIncoming(req)}
+                    disabled={busy}
+                    className="px-2.5 py-2 text-xs rounded-lg text-slate-500 hover:bg-slate-100 disabled:opacity-50"
+                  >
+                    Ablehnen
+                  </button>
+                  <button
+                    onClick={() => acceptIncoming(req)}
+                    disabled={busy || !code}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-500"
+                  >
+                    {busy ? <Loader2 size={12} className="animate-spin" /> : <DoorOpen size={12} />}
+                    {busy ? 'Trete bei…' : 'Beitreten'}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+          {acceptErr && (
+            <p className="mt-2 text-xs text-rose-600">{acceptErr}</p>
+          )}
+        </div>
+      )}
+
+
+
       {loading ? (
         <div className="flex items-center justify-center py-12 text-slate-400">
           <Loader2 className="animate-spin" />
