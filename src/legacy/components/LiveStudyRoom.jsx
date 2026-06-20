@@ -370,7 +370,9 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
                 </div>
                 <div>
                   <h4 className="text-sm font-semibold text-slate-900">Gemeinsamer Lernraum</h4>
-                  <p className="text-xs text-slate-500">Warte auf {activeRoom.partner}…</p>
+                  <p className="text-xs text-slate-500">
+                    {members.length >= 2 ? `Mit ${activeRoom.partner} verbunden` : `Warte auf ${activeRoom.partner}…`}
+                  </p>
                 </div>
               </div>
               <button
