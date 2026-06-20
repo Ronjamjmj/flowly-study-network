@@ -45,6 +45,9 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
   const [activeRoom, setActiveRoom] = useState(null); // { id, code, name, partner }
   const [members, setMembers] = useState([]);
   const [copied, setCopied] = useState(false);
+  const [incoming, setIncoming] = useState([]);
+  const [acceptingId, setAcceptingId] = useState(null);
+  const [acceptErr, setAcceptErr] = useState('');
 
   useEffect(() => {
     let alive = true;
