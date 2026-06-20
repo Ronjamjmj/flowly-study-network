@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Users, BookOpen, UserPlus, Circle, Loader2, X, Copy, Check } from 'lucide-react';
+import { useEffect, useState, useCallback } from 'react';
+import { Users, BookOpen, UserPlus, Circle, Loader2, X, Copy, Check, Inbox, DoorOpen } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import {
   fetchOnlineUsers,
@@ -7,9 +7,14 @@ import {
   getDisplayName,
   nameFromId,
   createRoom,
+  findRoomByCode,
   joinRoom,
   listMembers,
   leaveRoom,
+  fetchIncomingRequests,
+  acceptConnection,
+  declineConnection,
+  parseRoomCode,
 } from '../cloud.js';
 
 function initials(name) {
