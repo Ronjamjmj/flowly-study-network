@@ -239,6 +239,81 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
       <p className="mt-5 text-xs text-slate-400 text-center">
         Sichtbar als <span className="font-medium text-slate-500">{getDisplayName()}</span> · Status wird automatisch aktualisiert
       </p>
+
+      {activeRoom && (
+        <div
+          className="fixed inset-0 z-50 grid place-items-center bg-slate-900/60 backdrop-blur-sm p-4"
+          onClick={closeRoom}
+        >
+          <div
+            className="w-full max-w-md rounded-3xl bg-white shadow-2xl border border-slate-200 overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 grid place-items-center text-white">
+                  <Users size={16} />
+                </div>
+                <div>
+                  <h4 className="text-sm font-semibold text-slate-900">Gemeinsamer Lernraum</h4>
+                  <p className="text-xs text-slate-500">Warte auf {activeRoom.partner}…</p>
+                </div>
+              </div>
+              <button
+                onClick={closeRoom}
+                className="p-2 rounded-full hover:bg-slate-100 text-slate-500"
+                aria-label="Schließen"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="px-5 py-4">
+              <div className="text-xs uppercase tracking-wide text-slate-400 mb-2">Raum-Code</div>
+              <div className="flex items-center gap-2">
+                <div className="flex-1 font-mono text-2xl font-bold tracking-[0.3em] text-slate-900 bg-slate-50 rounded-xl px-4 py-3 text-center">
+                  {activeRoom.code}
+                </div>
+                <button
+                  onClick={copyCode}
+                  className="px-3 py-3 rounded-xl bg-slate-900 text-white hover:bg-slate-800 inline-flex items-center gap-1.5 text-sm"
+                >
+                  {copied ? <><Check size={14} /> Kopiert</> : <><Copy size={14} /> Kopieren</>}
+                </button>
+              </div>
+              <p className="mt-2 text-xs text-slate-500">
+                {activeRoom.partner} erhält deine Anfrage und kann mit diesem Code beitreten.
+              </p>
+            </div>
+
+            <div className="px-5 pb-5">
+              <div className="text-xs uppercase tracking-wide text-slate-400 mb-2">
+                Im Raum · {members.length}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {members.map((m) => {
+                  const nm = (m.name && !/^Lernender\b/i.test(m.name)) ? m.name : nameFromId(m.user_id);
+                  return (
+                    <span
+                      key={m.user_id}
+                      className="inline-flex items-center gap-1.5 text-xs bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full"
+                    >
+                      <Circle size={6} className="fill-emerald-500 text-emerald-500" />
+                      {nm}{m.user_id === userId ? ' (du)' : ''}
+                    </span>
+                  );
+                })}
+                {members.length < 2 && (
+                  <span className="inline-flex items-center gap-1.5 text-xs bg-slate-100 text-slate-500 px-2.5 py-1 rounded-full">
+                    <Loader2 size={10} className="animate-spin" />
+                    Warte auf Beitritt…
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
