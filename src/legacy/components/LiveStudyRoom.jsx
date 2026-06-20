@@ -78,6 +78,30 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
     };
   }, []);
 
+  // Incoming connection requests for this user
+  useEffect(() => {
+    let alive = true;
+    const load = async () => {
+      const list = await fetchIncomingRequests(userId);
+      if (alive) setIncoming(list);
+    };
+    load();
+    const ch = supabase
+      .channel('connections_in:' + userId)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'connections', filter: `user_id_receiver=eq.${userId}` },
+        () => load(),
+      )
+      .subscribe();
+    const iv = setInterval(load, 15_000);
+    return () => {
+      alive = false;
+      clearInterval(iv);
+      supabase.removeChannel(ch);
+    };
+  }, [userId]);
+
   // Subscribe to room members when a room is active
   useEffect(() => {
     if (!activeRoom) return;
