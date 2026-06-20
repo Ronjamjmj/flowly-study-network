@@ -196,3 +196,41 @@ export async function requestConnection({ senderId, receiverId, subjectId, subje
   if (error) throw error;
 }
 
+export async function fetchIncomingRequests(userId) {
+  const { data, error } = await supabase
+    .from('connections')
+    .select('id, user_id_sender, subject_id, subject_name, status, created_at')
+    .eq('user_id_receiver', userId)
+    .eq('status', 'pending')
+    .order('created_at', { ascending: false });
+  if (error) {
+    console.warn('fetchIncomingRequests', error);
+    return [];
+  }
+  return data || [];
+}
+
+export async function acceptConnection(id) {
+  const { error } = await supabase
+    .from('connections')
+    .update({ status: 'accepted' })
+    .eq('id', id);
+  if (error) throw error;
+}
+
+export async function declineConnection(id) {
+  const { error } = await supabase
+    .from('connections')
+    .update({ status: 'declined' })
+    .eq('id', id);
+  if (error) throw error;
+}
+
+// Parse "🔗 CODE · Subject" from subject_name
+export function parseRoomCode(subjectName) {
+  if (!subjectName) return null;
+  const m = subjectName.match(/🔗\s*([A-Z0-9]{4,8})\b/i);
+  return m ? m[1].toUpperCase() : null;
+}
+
+

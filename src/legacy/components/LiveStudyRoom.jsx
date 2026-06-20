@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Users, BookOpen, UserPlus, Circle, Loader2, X, Copy, Check } from 'lucide-react';
+import { useEffect, useState, useCallback } from 'react';
+import { Users, BookOpen, UserPlus, Circle, Loader2, X, Copy, Check, Inbox, DoorOpen } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import {
   fetchOnlineUsers,
@@ -7,9 +7,14 @@ import {
   getDisplayName,
   nameFromId,
   createRoom,
+  findRoomByCode,
   joinRoom,
   listMembers,
   leaveRoom,
+  fetchIncomingRequests,
+  acceptConnection,
+  declineConnection,
+  parseRoomCode,
 } from '../cloud.js';
 
 function initials(name) {
@@ -40,6 +45,9 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
   const [activeRoom, setActiveRoom] = useState(null); // { id, code, name, partner }
   const [members, setMembers] = useState([]);
   const [copied, setCopied] = useState(false);
+  const [incoming, setIncoming] = useState([]);
+  const [acceptingId, setAcceptingId] = useState(null);
+  const [acceptErr, setAcceptErr] = useState('');
 
   useEffect(() => {
     let alive = true;
@@ -69,6 +77,30 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
       supabase.removeChannel(ch);
     };
   }, []);
+
+  // Incoming connection requests for this user
+  useEffect(() => {
+    let alive = true;
+    const load = async () => {
+      const list = await fetchIncomingRequests(userId);
+      if (alive) setIncoming(list);
+    };
+    load();
+    const ch = supabase
+      .channel('connections_in:' + userId)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'connections', filter: `user_id_receiver=eq.${userId}` },
+        () => load(),
+      )
+      .subscribe();
+    const iv = setInterval(load, 15_000);
+    return () => {
+      alive = false;
+      clearInterval(iv);
+      supabase.removeChannel(ch);
+    };
+  }, [userId]);
 
   // Subscribe to room members when a room is active
   useEffect(() => {
@@ -109,6 +141,31 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
       setPending((p) => ({ ...p, [receiver.user_id]: 'error' }));
     }
   };
+
+  const acceptIncoming = useCallback(async (req) => {
+    if (acceptingId) return;
+    setAcceptErr('');
+    setAcceptingId(req.id);
+    try {
+      const code = parseRoomCode(req.subject_name);
+      if (!code) throw new Error('Kein Raum-Code in der Anfrage');
+      const room = await findRoomByCode(code);
+      if (!room) throw new Error('Raum nicht mehr verfügbar');
+      await joinRoom(room.id, userId, getDisplayName());
+      await acceptConnection(req.id);
+      const partnerName = nameFromId(req.user_id_sender);
+      setActiveRoom({ ...room, partner: partnerName });
+    } catch (e) {
+      console.error('acceptIncoming', e);
+      setAcceptErr(e.message || 'Beitritt fehlgeschlagen');
+    }
+    setAcceptingId(null);
+  }, [acceptingId, userId]);
+
+  const declineIncoming = useCallback(async (req) => {
+    try { await declineConnection(req.id); } catch (e) { console.warn(e); }
+    setIncoming((list) => list.filter((r) => r.id !== req.id));
+  }, []);
 
   const closeRoom = async () => {
     if (activeRoom) {
@@ -153,6 +210,63 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
           {me ? 'Du bist sichtbar' : 'Verbinde…'}
         </span>
       </header>
+
+      {incoming.length > 0 && (
+        <div className="mb-5 rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4">
+          <div className="flex items-center gap-2 mb-3">
+            <Inbox size={16} className="text-indigo-600" />
+            <h4 className="text-sm font-semibold text-indigo-900">
+              {incoming.length} {incoming.length === 1 ? 'neue Anfrage' : 'neue Anfragen'}
+            </h4>
+          </div>
+          <div className="space-y-2">
+            {incoming.map((req) => {
+              const fromName = nameFromId(req.user_id_sender);
+              const code = parseRoomCode(req.subject_name);
+              const subject = (req.subject_name || '').replace(/^🔗\s*[A-Z0-9]+\s*·\s*/i, '') || 'Lernsession';
+              const busy = acceptingId === req.id;
+              return (
+                <div
+                  key={req.id}
+                  className="flex items-center gap-3 rounded-xl bg-white border border-indigo-100 p-3"
+                >
+                  <div className={`w-10 h-10 rounded-2xl bg-gradient-to-br ${gradientFor(req.user_id_sender)} grid place-items-center text-white font-semibold shrink-0`}>
+                    {initials(fromName)}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-sm font-semibold text-slate-900 truncate">
+                      {fromName} möchte mit dir lernen
+                    </div>
+                    <div className="text-xs text-slate-500 truncate">
+                      {subject}{code ? <> · Raum-Code <span className="font-mono font-semibold text-indigo-700">{code}</span></> : null}
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => declineIncoming(req)}
+                    disabled={busy}
+                    className="px-2.5 py-2 text-xs rounded-lg text-slate-500 hover:bg-slate-100 disabled:opacity-50"
+                  >
+                    Ablehnen
+                  </button>
+                  <button
+                    onClick={() => acceptIncoming(req)}
+                    disabled={busy || !code}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-500"
+                  >
+                    {busy ? <Loader2 size={12} className="animate-spin" /> : <DoorOpen size={12} />}
+                    {busy ? 'Trete bei…' : 'Beitreten'}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+          {acceptErr && (
+            <p className="mt-2 text-xs text-rose-600">{acceptErr}</p>
+          )}
+        </div>
+      )}
+
+
 
       {loading ? (
         <div className="flex items-center justify-center py-12 text-slate-400">
@@ -256,7 +370,9 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
                 </div>
                 <div>
                   <h4 className="text-sm font-semibold text-slate-900">Gemeinsamer Lernraum</h4>
-                  <p className="text-xs text-slate-500">Warte auf {activeRoom.partner}…</p>
+                  <p className="text-xs text-slate-500">
+                    {members.length >= 2 ? `Mit ${activeRoom.partner} verbunden` : `Warte auf ${activeRoom.partner}…`}
+                  </p>
                 </div>
               </div>
               <button
