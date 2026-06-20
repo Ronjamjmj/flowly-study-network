@@ -142,6 +142,31 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
     }
   };
 
+  const acceptIncoming = useCallback(async (req) => {
+    if (acceptingId) return;
+    setAcceptErr('');
+    setAcceptingId(req.id);
+    try {
+      const code = parseRoomCode(req.subject_name);
+      if (!code) throw new Error('Kein Raum-Code in der Anfrage');
+      const room = await findRoomByCode(code);
+      if (!room) throw new Error('Raum nicht mehr verfügbar');
+      await joinRoom(room.id, userId, getDisplayName());
+      await acceptConnection(req.id);
+      const partnerName = nameFromId(req.user_id_sender);
+      setActiveRoom({ ...room, partner: partnerName });
+    } catch (e) {
+      console.error('acceptIncoming', e);
+      setAcceptErr(e.message || 'Beitritt fehlgeschlagen');
+    }
+    setAcceptingId(null);
+  }, [acceptingId, userId]);
+
+  const declineIncoming = useCallback(async (req) => {
+    try { await declineConnection(req.id); } catch (e) { console.warn(e); }
+    setIncoming((list) => list.filter((r) => r.id !== req.id));
+  }, []);
+
   const closeRoom = async () => {
     if (activeRoom) {
       try { await leaveRoom(activeRoom.id, userId); } catch {}
