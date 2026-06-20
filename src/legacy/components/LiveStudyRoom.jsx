@@ -37,6 +37,9 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [pending, setPending] = useState({});
+  const [activeRoom, setActiveRoom] = useState(null); // { id, code, name, partner }
+  const [members, setMembers] = useState([]);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -67,22 +70,64 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
     };
   }, []);
 
+  // Subscribe to room members when a room is active
+  useEffect(() => {
+    if (!activeRoom) return;
+    listMembers(activeRoom.id).then(setMembers);
+    const ch = supabase
+      .channel('room_live:' + activeRoom.id)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'room_members', filter: `room_id=eq.${activeRoom.id}` },
+        () => listMembers(activeRoom.id).then(setMembers),
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(ch);
+    };
+  }, [activeRoom]);
+
   const onConnect = async (receiver) => {
     if (pending[receiver.user_id]) return;
     setPending((p) => ({ ...p, [receiver.user_id]: 'sending' }));
     try {
+      const subjectName = currentSubject?.title || receiver.current_subject_name || 'Lernsession';
+      const room = await createRoom(`Lernraum · ${subjectName}`, userId);
       await requestConnection({
         senderId: userId,
         receiverId: receiver.user_id,
         subjectId: currentSubject?.id,
-        subjectName: currentSubject?.title || receiver.current_subject_name,
+        subjectName: `🔗 ${room.code} · ${subjectName}`,
       });
+      const partnerName = receiver.display_name && !/^Lernender\b/i.test(receiver.display_name)
+        ? receiver.display_name
+        : nameFromId(receiver.user_id);
       setPending((p) => ({ ...p, [receiver.user_id]: 'sent' }));
+      setActiveRoom({ ...room, partner: partnerName });
     } catch (e) {
       console.error('requestConnection', e);
       setPending((p) => ({ ...p, [receiver.user_id]: 'error' }));
     }
   };
+
+  const closeRoom = async () => {
+    if (activeRoom) {
+      try { await leaveRoom(activeRoom.id, userId); } catch {}
+    }
+    setActiveRoom(null);
+    setMembers([]);
+    setCopied(false);
+  };
+
+  const copyCode = async () => {
+    if (!activeRoom) return;
+    try {
+      await navigator.clipboard.writeText(activeRoom.code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {}
+  };
+
 
   const others = users.filter((u) => u.user_id !== userId);
   const me = users.find((u) => u.user_id === userId);
