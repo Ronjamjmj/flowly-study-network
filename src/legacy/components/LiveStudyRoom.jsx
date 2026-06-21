@@ -372,20 +372,20 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
 
                 <button
                   onClick={() => onConnect(u)}
-                  disabled={state === 'sending' || state === 'sent'}
+                  disabled={state === 'opening' || state === 'in-room'}
                   className="mt-4 w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium rounded-xl bg-slate-900 text-white hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-500 transition"
                 >
-                  {state === 'sent' ? (
-                    'Anfrage gesendet'
-                  ) : state === 'sending' ? (
+                  {state === 'in-room' ? (
+                    'Im Lernraum'
+                  ) : state === 'opening' ? (
                     <>
-                      <Loader2 size={14} className="animate-spin" /> Sende…
+                      <Loader2 size={14} className="animate-spin" /> Öffne…
                     </>
                   ) : state === 'error' ? (
                     'Erneut versuchen'
                   ) : (
                     <>
-                      <UserPlus size={14} /> Zusammen lernen
+                      <UserPlus size={14} /> Lernraum öffnen
                     </>
                   )}
                 </button>
