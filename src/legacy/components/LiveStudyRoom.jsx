@@ -240,10 +240,20 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
             </p>
           </div>
         </div>
-        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-full">
-          <Circle size={8} className="fill-emerald-500 text-emerald-500" />
-          {me ? 'Du bist sichtbar' : 'Verbinde…'}
-        </span>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={startSolo}
+            disabled={startingSolo || !!activeRoom}
+            className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-slate-900 text-white hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-500"
+          >
+            {startingSolo ? <Loader2 size={12} className="animate-spin" /> : <DoorOpen size={12} />}
+            Allein starten
+          </button>
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-full">
+            <Circle size={8} className="fill-emerald-500 text-emerald-500" />
+            {me ? 'Du bist sichtbar' : 'Verbinde…'}
+          </span>
+        </div>
       </header>
 
       {incoming.length > 0 && (
