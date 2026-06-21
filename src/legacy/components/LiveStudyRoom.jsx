@@ -48,6 +48,9 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
   const [incoming, setIncoming] = useState([]);
   const [acceptingId, setAcceptingId] = useState(null);
   const [acceptErr, setAcceptErr] = useState('');
+  const [startingSolo, setStartingSolo] = useState(false);
+  const [inviteState, setInviteState] = useState({}); // { [userId]: 'sending'|'sent'|'error' }
+  const [inviteErr, setInviteErr] = useState('');
 
   useEffect(() => {
     let alive = true;
@@ -121,24 +124,56 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
 
   const onConnect = async (receiver) => {
     if (pending[receiver.user_id]) return;
-    setPending((p) => ({ ...p, [receiver.user_id]: 'sending' }));
+    setPending((p) => ({ ...p, [receiver.user_id]: 'opening' }));
     try {
       const subjectName = currentSubject?.title || receiver.current_subject_name || 'Lernsession';
       const room = await createRoom(`Lernraum · ${subjectName}`, userId);
-      await requestConnection({
-        senderId: userId,
-        receiverId: receiver.user_id,
-        subjectId: currentSubject?.id,
-        subjectName: `🔗 ${room.code} · ${subjectName}`,
-      });
       const partnerName = receiver.display_name && !/^Lernender\b/i.test(receiver.display_name)
         ? receiver.display_name
         : nameFromId(receiver.user_id);
-      setPending((p) => ({ ...p, [receiver.user_id]: 'sent' }));
-      setActiveRoom({ ...room, partner: partnerName });
+      setActiveRoom({ ...room, partner: partnerName, invitee: receiver, subjectName });
+      setPending((p) => ({ ...p, [receiver.user_id]: 'in-room' }));
     } catch (e) {
-      console.error('requestConnection', e);
+      console.error('createRoom', e);
       setPending((p) => ({ ...p, [receiver.user_id]: 'error' }));
+    }
+  };
+
+  const startSolo = async () => {
+    if (startingSolo || activeRoom) return;
+    setStartingSolo(true);
+    try {
+      const subjectName = currentSubject?.title || 'Lernsession';
+      const room = await createRoom(`Lernraum · ${subjectName}`, userId);
+      setActiveRoom({ ...room, partner: null, invitee: null, subjectName });
+    } catch (e) {
+      console.error('startSolo', e);
+    }
+    setStartingSolo(false);
+  };
+
+  const sendInviteFromRoom = async (receiver) => {
+    if (!activeRoom || !receiver) return;
+    const rid = receiver.user_id;
+    if (inviteState[rid] === 'sending' || inviteState[rid] === 'sent') return;
+    setInviteErr('');
+    setInviteState((s) => ({ ...s, [rid]: 'sending' }));
+    try {
+      await requestConnection({
+        senderId: userId,
+        receiverId: rid,
+        subjectId: currentSubject?.id,
+        subjectName: `🔗 ${activeRoom.code} · ${activeRoom.subjectName || 'Lernsession'}`,
+      });
+      setInviteState((s) => ({ ...s, [rid]: 'sent' }));
+      const partnerName = receiver.display_name && !/^Lernender\b/i.test(receiver.display_name)
+        ? receiver.display_name
+        : nameFromId(rid);
+      setActiveRoom((r) => r ? { ...r, partner: partnerName, invitee: receiver } : r);
+    } catch (e) {
+      console.error('sendInvite', e);
+      setInviteErr(e.message || 'Anfrage fehlgeschlagen');
+      setInviteState((s) => ({ ...s, [rid]: 'error' }));
     }
   };
 
@@ -205,10 +240,20 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
             </p>
           </div>
         </div>
-        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-full">
-          <Circle size={8} className="fill-emerald-500 text-emerald-500" />
-          {me ? 'Du bist sichtbar' : 'Verbinde…'}
-        </span>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={startSolo}
+            disabled={startingSolo || !!activeRoom}
+            className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-slate-900 text-white hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-500"
+          >
+            {startingSolo ? <Loader2 size={12} className="animate-spin" /> : <DoorOpen size={12} />}
+            Allein starten
+          </button>
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-full">
+            <Circle size={8} className="fill-emerald-500 text-emerald-500" />
+            {me ? 'Du bist sichtbar' : 'Verbinde…'}
+          </span>
+        </div>
       </header>
 
       {incoming.length > 0 && (
@@ -327,20 +372,20 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
 
                 <button
                   onClick={() => onConnect(u)}
-                  disabled={state === 'sending' || state === 'sent'}
+                  disabled={state === 'opening' || state === 'in-room'}
                   className="mt-4 w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium rounded-xl bg-slate-900 text-white hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-500 transition"
                 >
-                  {state === 'sent' ? (
-                    'Anfrage gesendet'
-                  ) : state === 'sending' ? (
+                  {state === 'in-room' ? (
+                    'Im Lernraum'
+                  ) : state === 'opening' ? (
                     <>
-                      <Loader2 size={14} className="animate-spin" /> Sende…
+                      <Loader2 size={14} className="animate-spin" /> Öffne…
                     </>
                   ) : state === 'error' ? (
                     'Erneut versuchen'
                   ) : (
                     <>
-                      <UserPlus size={14} /> Zusammen lernen
+                      <UserPlus size={14} /> Lernraum öffnen
                     </>
                   )}
                 </button>
@@ -369,9 +414,13 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
                   <Users size={16} />
                 </div>
                 <div>
-                  <h4 className="text-sm font-semibold text-slate-900">Gemeinsamer Lernraum</h4>
+                  <h4 className="text-sm font-semibold text-slate-900">Dein Lernraum</h4>
                   <p className="text-xs text-slate-500">
-                    {members.length >= 2 ? `Mit ${activeRoom.partner} verbunden` : `Warte auf ${activeRoom.partner}…`}
+                    {members.length >= 2
+                      ? `Mit ${activeRoom.partner || 'Lernpartner:in'} verbunden`
+                      : activeRoom.invitee
+                        ? `Warte auf ${activeRoom.partner}…`
+                        : 'Du lernst gerade allein – lade jemanden ein'}
                   </p>
                 </div>
               </div>
@@ -398,8 +447,42 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
                 </button>
               </div>
               <p className="mt-2 text-xs text-slate-500">
-                {activeRoom.partner} erhält deine Anfrage und kann mit diesem Code beitreten.
+                Teile den Code oder lade jemanden direkt ein – du kannst auch in der Zwischenzeit allein weiterlernen.
               </p>
+            </div>
+
+            <div className="px-5 pb-4">
+              <div className="text-xs uppercase tracking-wide text-slate-400 mb-2">Jemanden einladen</div>
+              {others.length === 0 ? (
+                <p className="text-xs text-slate-400">Aktuell ist niemand sonst online. Teile den Code oben.</p>
+              ) : (
+                <div className="max-h-40 overflow-y-auto space-y-1.5 pr-1">
+                  {others.map((u) => {
+                    const rawName = u.display_name && !/^Lernender\b/i.test(u.display_name) ? u.display_name : null;
+                    const nm = rawName || nameFromId(u.user_id);
+                    const st = inviteState[u.user_id];
+                    return (
+                      <div key={u.user_id} className="flex items-center gap-2 rounded-lg bg-slate-50 px-2.5 py-1.5">
+                        <div className={`w-7 h-7 rounded-lg bg-gradient-to-br ${gradientFor(u.user_id)} grid place-items-center text-white text-xs font-semibold shrink-0`}>
+                          {initials(nm)}
+                        </div>
+                        <div className="text-xs font-medium text-slate-700 truncate flex-1">{nm}</div>
+                        <button
+                          onClick={() => sendInviteFromRoom(u)}
+                          disabled={st === 'sending' || st === 'sent'}
+                          className="text-[11px] font-medium px-2.5 py-1 rounded-md bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-500 inline-flex items-center gap-1"
+                        >
+                          {st === 'sending' ? <><Loader2 size={10} className="animate-spin" /> Sende…</>
+                            : st === 'sent' ? 'Eingeladen'
+                            : st === 'error' ? 'Nochmal'
+                            : <><UserPlus size={10} /> Einladen</>}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              {inviteErr && <p className="mt-2 text-xs text-rose-600">{inviteErr}</p>}
             </div>
 
             <div className="px-5 pb-5">
