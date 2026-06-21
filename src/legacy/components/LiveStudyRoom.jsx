@@ -256,7 +256,7 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
         </div>
       </header>
 
-      {incoming.length > 0 && (
+      {!activeRoom && incoming.length > 0 && (
         <div className="mb-5 rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4">
           <div className="flex items-center gap-2 mb-3">
             <Inbox size={16} className="text-indigo-600" />
