@@ -124,24 +124,56 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
 
   const onConnect = async (receiver) => {
     if (pending[receiver.user_id]) return;
-    setPending((p) => ({ ...p, [receiver.user_id]: 'sending' }));
+    setPending((p) => ({ ...p, [receiver.user_id]: 'opening' }));
     try {
       const subjectName = currentSubject?.title || receiver.current_subject_name || 'Lernsession';
       const room = await createRoom(`Lernraum · ${subjectName}`, userId);
-      await requestConnection({
-        senderId: userId,
-        receiverId: receiver.user_id,
-        subjectId: currentSubject?.id,
-        subjectName: `🔗 ${room.code} · ${subjectName}`,
-      });
       const partnerName = receiver.display_name && !/^Lernender\b/i.test(receiver.display_name)
         ? receiver.display_name
         : nameFromId(receiver.user_id);
-      setPending((p) => ({ ...p, [receiver.user_id]: 'sent' }));
-      setActiveRoom({ ...room, partner: partnerName });
+      setActiveRoom({ ...room, partner: partnerName, invitee: receiver, subjectName });
+      setPending((p) => ({ ...p, [receiver.user_id]: 'in-room' }));
     } catch (e) {
-      console.error('requestConnection', e);
+      console.error('createRoom', e);
       setPending((p) => ({ ...p, [receiver.user_id]: 'error' }));
+    }
+  };
+
+  const startSolo = async () => {
+    if (startingSolo || activeRoom) return;
+    setStartingSolo(true);
+    try {
+      const subjectName = currentSubject?.title || 'Lernsession';
+      const room = await createRoom(`Lernraum · ${subjectName}`, userId);
+      setActiveRoom({ ...room, partner: null, invitee: null, subjectName });
+    } catch (e) {
+      console.error('startSolo', e);
+    }
+    setStartingSolo(false);
+  };
+
+  const sendInviteFromRoom = async (receiver) => {
+    if (!activeRoom || !receiver) return;
+    const rid = receiver.user_id;
+    if (inviteState[rid] === 'sending' || inviteState[rid] === 'sent') return;
+    setInviteErr('');
+    setInviteState((s) => ({ ...s, [rid]: 'sending' }));
+    try {
+      await requestConnection({
+        senderId: userId,
+        receiverId: rid,
+        subjectId: currentSubject?.id,
+        subjectName: `🔗 ${activeRoom.code} · ${activeRoom.subjectName || 'Lernsession'}`,
+      });
+      setInviteState((s) => ({ ...s, [rid]: 'sent' }));
+      const partnerName = receiver.display_name && !/^Lernender\b/i.test(receiver.display_name)
+        ? receiver.display_name
+        : nameFromId(rid);
+      setActiveRoom((r) => r ? { ...r, partner: partnerName, invitee: receiver } : r);
+    } catch (e) {
+      console.error('sendInvite', e);
+      setInviteErr(e.message || 'Anfrage fehlgeschlagen');
+      setInviteState((s) => ({ ...s, [rid]: 'error' }));
     }
   };
 
