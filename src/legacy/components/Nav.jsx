@@ -1,4 +1,5 @@
 import React from 'react';
+import logoAsset from '@/assets/flowly-logo.jpg.asset.json';
 
 export default function Nav({ view, gami, onGoView, onOpenModal }) {
   const pct = Math.round((gami.xp % 500) / 500 * 100);
