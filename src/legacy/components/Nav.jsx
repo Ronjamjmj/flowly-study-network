@@ -6,7 +6,9 @@ export default function Nav({ view, gami, onGoView, onOpenModal }) {
   return (
     <nav id="nav">
       <div className="nav-brand" onClick={() => onGoView('dash')}>
-        <div className="nav-logo">🌊</div>flowly
+        <div className="nav-logo">
+          <img src={logoAsset.url} alt="flowly" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top', borderRadius: '8px' }} />
+        </div>flowly
       </div>
       <div className="nav-tabs">
         <button className={'nav-tab' + (view === 'dash' ? ' on' : '')} onClick={() => onGoView('dash')}>Dashboard</button>
