@@ -225,15 +225,15 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
   const me = users.find((u) => u.user_id === userId);
 
   return (
-    <section className="rounded-3xl bg-white/70 backdrop-blur p-6 shadow-sm border border-slate-200/60">
+    <section className="rounded-3xl p-6 shadow-sm border" style={{ backgroundColor: '#211F1D', borderColor: 'rgba(255,255,255,0.08)', color: '#F5F5F5' }}>
       <header className="flex items-center justify-between mb-5">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 grid place-items-center text-white">
             <Users size={20} />
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-slate-900">Live-Lernraum</h3>
-            <p className="text-sm text-slate-500">
+            <h3 className="text-lg font-semibold" style={{ color: '#C5A059' }}>Live-Lernraum</h3>
+            <p className="text-sm">
               {loading
                 ? 'Lade Lernende…'
                 : `${others.length} ${others.length === 1 ? 'Lernender' : 'Lernende'} gerade online`}
@@ -257,7 +257,7 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
       </header>
 
       {!activeRoom && incoming.length > 0 && (
-        <div className="mb-5 rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4">
+        <div className="mb-5 rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4" style={{ color: '#333333' }}>
           <div className="flex items-center gap-2 mb-3">
             <Inbox size={16} className="text-indigo-600" />
             <h4 className="text-sm font-semibold text-indigo-900">
@@ -279,17 +279,17 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
                     {initials(fromName)}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="text-sm font-semibold text-slate-900 truncate">
+                    <div className="text-sm font-semibold truncate">
                       {fromName} möchte mit dir lernen
                     </div>
-                    <div className="text-xs text-slate-500 truncate">
+                    <div className="text-xs truncate">
                       {subject}{code ? <> · Raum-Code <span className="font-mono font-semibold text-indigo-700">{code}</span></> : null}
                     </div>
                   </div>
                   <button
                     onClick={() => declineIncoming(req)}
                     disabled={busy}
-                    className="px-2.5 py-2 text-xs rounded-lg text-slate-500 hover:bg-slate-100 disabled:opacity-50"
+                    className="px-2.5 py-2 text-xs rounded-lg hover:bg-slate-100 disabled:opacity-50"
                   >
                     Ablehnen
                   </button>
@@ -314,14 +314,14 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
 
 
       {activeRoom ? (
-        <div className="rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50/60 to-fuchsia-50/40 p-5">
+        <div className="rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50/60 to-fuchsia-50/40 p-5" style={{ color: '#333333' }}>
           <div className="flex items-center gap-3 mb-4">
             <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 grid place-items-center text-white">
               <DoorOpen size={20} />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="text-base font-semibold text-slate-900">Du bist im Lernraum</div>
-              <div className="text-xs text-slate-500">
+              <div className="text-base font-semibold">Du bist im Lernraum</div>
+              <div className="text-xs">
                 {members.length >= 2
                   ? `Mit ${activeRoom.partner || 'Lernpartner:in'} verbunden`
                   : activeRoom.invitee
@@ -331,14 +331,14 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
             </div>
             <button
               onClick={closeRoom}
-              className="px-3 py-1.5 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
+              className="px-3 py-1.5 text-xs font-medium rounded-lg bg-white border border-slate-200 hover:bg-slate-50"
             >
               Verlassen
             </button>
           </div>
 
-          <div className="rounded-xl bg-white border border-slate-200 p-3 mb-4">
-            <div className="text-[10px] uppercase tracking-wide text-slate-400 mb-1">Raum-Code</div>
+          <div className="rounded-xl bg-white border border-slate-200 p-3 mb-4" style={{ color: '#333333' }}>
+            <div className="text-[10px] uppercase tracking-wide mb-1">Raum-Code</div>
             <div className="flex items-center gap-2">
               <div className="flex-1 font-mono text-xl font-bold tracking-[0.3em] text-slate-900 text-center">
                 {activeRoom.code}
@@ -353,7 +353,7 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
           </div>
 
           <div className="mb-4">
-            <div className="text-[10px] uppercase tracking-wide text-slate-400 mb-2">Im Raum · {members.length}</div>
+            <div className="text-[10px] uppercase tracking-wide mb-2">Im Raum · {members.length}</div>
             <div className="flex flex-wrap gap-2">
               {members.map((m) => {
                 const nm = (m.name && !/^Lernender\b/i.test(m.name)) ? m.name : nameFromId(m.user_id);
@@ -368,7 +368,7 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
                 );
               })}
               {members.length < 2 && (
-                <span className="inline-flex items-center gap-1.5 text-xs bg-slate-100 text-slate-500 px-2.5 py-1 rounded-full">
+                <span className="inline-flex items-center gap-1.5 text-xs bg-slate-100 px-2.5 py-1 rounded-full">
                   <Loader2 size={10} className="animate-spin" /> Warte auf Beitritt…
                 </span>
               )}
@@ -377,7 +377,7 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
 
           {others.length > 0 && members.length < 2 && (
             <div>
-              <div className="text-[10px] uppercase tracking-wide text-slate-400 mb-2">Jemanden einladen</div>
+              <div className="text-[10px] uppercase tracking-wide mb-2">Jemanden einladen</div>
               <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
                 {others.map((u) => {
                   const rawName = u.display_name && !/^Lernender\b/i.test(u.display_name) ? u.display_name : null;
@@ -388,7 +388,7 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
                       <div className={`w-7 h-7 rounded-lg bg-gradient-to-br ${gradientFor(u.user_id)} grid place-items-center text-white text-xs font-semibold shrink-0`}>
                         {initials(nm)}
                       </div>
-                      <div className="text-xs font-medium text-slate-700 truncate flex-1">{nm}</div>
+                      <div className="text-xs font-medium truncate flex-1">{nm}</div>
                       <button
                         onClick={() => sendInviteFromRoom(u)}
                         disabled={st === 'sending' || st === 'sent'}
@@ -408,13 +408,13 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
           )}
         </div>
       ) : loading ? (
-        <div className="flex items-center justify-center py-12 text-slate-400">
+        <div className="flex items-center justify-center py-12">
           <Loader2 className="animate-spin" />
         </div>
       ) : others.length === 0 ? (
         <div className="text-center py-12 px-4">
-          <Users className="mx-auto text-slate-300 mb-3" size={40} />
-          <p className="text-slate-500 text-sm">
+          <Users className="mx-auto mb-3" style={{ color: '#F5F5F5' }} size={40} />
+          <p className="text-sm">
             Noch niemand sonst online. Sobald jemand die App öffnet, taucht er hier auf.
           </p>
         </div>
@@ -431,7 +431,7 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
             return (
               <article
                 key={u.user_id}
-                className="group rounded-2xl border border-slate-200/80 bg-white p-4 hover:border-indigo-300 hover:shadow-md transition-all"
+                className="group rounded-2xl border border-slate-200/80 bg-white p-4 hover:border-indigo-300 hover:shadow-md transition-all" style={{ color: '#333333' }}
               >
                 <div className="flex items-start gap-3">
                   <div
@@ -444,7 +444,7 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h4 className="font-semibold text-slate-900 truncate">
+                      <h4 className="font-semibold truncate">
                         {shownName}
                       </h4>
                       {sameSubject && (
@@ -454,12 +454,12 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
                       )}
                     </div>
                     {u.current_subject_name ? (
-                      <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-slate-600 truncate">
-                        <BookOpen size={13} className="text-slate-400 shrink-0" />
+                      <p className="mt-1 inline-flex items-center gap-1.5 text-sm truncate">
+                        <BookOpen size={13} className="shrink-0" style={{ color: '#333333', opacity: 0.5 }} />
                         <span className="truncate">{u.current_subject_name}</span>
                       </p>
                     ) : (
-                      <p className="mt-1 text-sm text-slate-400">stöbert gerade</p>
+                      <p className="mt-1 text-sm">stöbert gerade</p>
                     )}
                   </div>
                 </div>
@@ -489,8 +489,8 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
         </div>
       )}
 
-      <p className="mt-5 text-xs text-slate-400 text-center">
-        Sichtbar als <span className="font-medium text-slate-500">{getDisplayName()}</span> · Status wird automatisch aktualisiert
+      <p className="mt-5 text-xs text-center">
+        Sichtbar als <span className="font-medium">{getDisplayName()}</span> · Status wird automatisch aktualisiert
       </p>
 
     </section>
