@@ -38,6 +38,11 @@ function gradientFor(id) {
   return palettes[i];
 }
 
+function avatarUrl(id, name) {
+  const seed = encodeURIComponent(id || name || 'user');
+  return `https://api.dicebear.com/7.x/adventurer/svg?seed=${seed}&backgroundType=gradientLinear`;
+}
+
 export default function LiveStudyRoom({ userId, currentSubject }) {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
