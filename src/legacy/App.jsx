@@ -8,6 +8,7 @@ import LearningPlan from './components/LearningPlan.jsx';
 import SubjectForm from './components/SubjectForm.jsx';
 import UserPresenceManager from './components/UserPresenceManager.jsx';
 import Toast from './components/Toast.jsx';
+import OnboardingTour from './components/OnboardingTour.jsx';
 import { initialSubjects, initialGami, ICONS, HUES } from './data.js';
 import { getAnonUserId, loadProgress, saveProgress } from './cloud.js';
 
