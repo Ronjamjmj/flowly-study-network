@@ -442,10 +442,17 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
                   <div
                     className={`relative w-12 h-12 rounded-2xl bg-gradient-to-br ${gradientFor(
                       u.user_id,
-                    )} grid place-items-center text-white font-semibold shrink-0`}
+                    )} grid place-items-center text-white font-semibold shrink-0 overflow-hidden`}
                   >
-                    {initials(shownName)}
-                    <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white" />
+                    <img
+                      src={avatarUrl(u.user_id, shownName)}
+                      alt={shownName}
+                      className="absolute inset-0 w-full h-full object-cover"
+                      loading="lazy"
+                      onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                    />
+                    <span className="relative">{initials(shownName)}</span>
+                    <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white z-10" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
