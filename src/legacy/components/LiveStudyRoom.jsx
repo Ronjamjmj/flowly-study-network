@@ -221,7 +221,7 @@ export default function LiveStudyRoom({ userId, currentSubject }) {
   };
 
 
-  const others = users.filter((u) => u.user_id !== userId);
+  const others = users.filter((u) => u.user_id !== userId).slice(0, 10);
   const me = users.find((u) => u.user_id === userId);
 
   return (
