@@ -400,6 +400,7 @@ export default function App() {
       <SubjectForm open={modalOpen} onClose={() => setModalOpen(false)} onCreate={doUpload} />
       <UserPresenceManager userId={userId} currentSubject={currentSubject} />
       <Toast message={toast.msg} show={toast.show} />
+      <OnboardingTour onCreateSubject={() => setModalOpen(true)} />
     </>
   );
 }
